@@ -4,11 +4,13 @@
 
 What happens if eight people request the same van at 09:00, or a mobile client retries after losing its connection? This small TypeScript Worker demonstrates both races using PostgreSQL constraints. It also reproduces a failed database connection and tests the repair.
 
-**Evidence boundary** · This is a standalone engineering demo by Evgenii Dmitriev. The integration suite runs real PostgreSQL 17 and Cloudflare's local Workers runtime with a simulated Hyperdrive binding. The test does not contact Supabase or measure hosted Hyperdrive performance. No customer data, payment processing or client incident is involved.
+**[Hosted results](docs/cloud-check.md)** · 18 booking requests, two vehicles, two rows verified directly in Supabase. [Check Worker health](https://ng-labs-booking-api.bubnovev.workers.dev/health).
+
+**Local test scope** · This is a standalone engineering demo by Evgenii Dmitriev. The integration suite runs real PostgreSQL 17 and Cloudflare's local Workers runtime with a simulated Hyperdrive binding. The test does not contact Supabase or measure hosted Hyperdrive performance. No customer data, payment processing or client incident is involved.
 
 - [Read the failure analysis](docs/incident.md)
 - [Inspect the integration tests](test/booking.test.mjs)
-- [Review the Worker](src/index.ts) and [SQL migration](supabase/migrations/001_bookings.sql)
+- [Review the Worker](src/index.ts) and [SQL migrations](supabase/migrations)
 - [Run on a separate Supabase project](docs/deploy.md)
 
 ## Run the full check
@@ -47,4 +49,4 @@ Run twice to see the same ID. Change the key for the same slot to get `slot_take
 
 The database arbitrates the write. Unique constraints cover the booking slot and request key. An insert that loses a race returns no row. A second statement under READ COMMITTED can see the winning transaction and distinguish a retry from a conflicting request. This assumes immutable reservations and uncached reads. A single check followed by an unguarded insert would let concurrent callers make decisions using the same stale observation.
 
-The hosted design is a dedicated workers.dev Worker → Hyperdrive (query caching disabled) → direct Supabase PostgreSQL endpoint. The Worker never stores a Supabase admin key. The deployment job is disabled until the dedicated cloud resources have been provisioned.
+The hosted design is a dedicated workers.dev Worker → Hyperdrive (query caching disabled) → direct Supabase PostgreSQL endpoint. The Worker never stores a Supabase admin key. The GitHub Actions deployment job requires a separate per-Worker credential. Tests run without any cloud secrets.

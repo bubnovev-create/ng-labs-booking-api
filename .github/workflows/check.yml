@@ -37,9 +37,8 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
-      - run: npm run deploy
+      - run: npm run deploy -- --keep-secret
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           HYPERDRIVE_ID: ${{ secrets.HYPERDRIVE_ID }}
-          BOOKING_TOKEN: ${{ secrets.BOOKING_TOKEN }}

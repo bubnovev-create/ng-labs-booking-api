@@ -38,6 +38,14 @@ test('booking API on workerd and a disposable PostgreSQL cluster', {timeout: 900
   await admin.connect();
   try {
     await admin.query(await readFile('supabase/migrations/001_bookings.sql','utf8'));
+    await admin.query(await readFile('supabase/migrations/002_role_policies.sql','utf8'));
+    const guard = await admin.query(`
+      SELECT relrowsecurity AS rls,
+        has_table_privilege('booking_worker',oid,'UPDATE') AS can_update,
+        has_table_privilege('booking_worker',oid,'DELETE') AS can_delete
+      FROM pg_class WHERE oid='booking.reservations'::regclass
+    `);
+    assert.deepEqual(guard.rows, [{ rls: true, can_update: false, can_delete: false }]);
     // Generated hex only, scoped to the disposable cluster.
     await admin.query("ALTER ROLE booking_worker LOGIN PASSWORD '" + password + "'");
     const result = await admin.query("SELECT current_setting('server_version') AS version, has_table_privilege('booking_worker','booking.reservations','DELETE') AS can_delete");

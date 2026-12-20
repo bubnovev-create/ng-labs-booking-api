@@ -1,0 +1,26 @@
+{
+  "name": "ng-labs-booking-api",
+  "version": "1.0.0",
+  "description": "A one-hour booking API with idempotent retries, using Workers and PostgreSQL.",
+  "scripts": {
+    "check": "wrangler types && tsc --noEmit",
+    "build": "wrangler deploy --dry-run --outdir dist",
+    "test": "npm run check && npm run build && node --test test/*.test.mjs",
+    "deploy": "node scripts/deploy.mjs"
+  },
+  "author": "Evgenii Dmitriev",
+  "type": "module",
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261217.1",
+    "@types/node": "24.19.5",
+    "@types/pg": "8.23.1",
+    "embedded-postgres": "17.12.0-beta.19",
+    "miniflare": "5.20261216.0",
+    "typescript": "7.1.2",
+    "wrangler": "4.176.0"
+  },
+  "dependencies": {
+    "pg": "8.23.1"
+  },
+  "private": true
+}

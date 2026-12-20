@@ -1,0 +1,10 @@
+node_modules/
+.wrangler/
+.dev.vars*
+.env*
+dist/
+worker-configuration.d.ts
+wrangler.live.json
+*.log
+.DS_Store
+supabase/.temp/
